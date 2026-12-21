@@ -1,3 +1,3 @@
 <?php
-$router->get('/hello', [HelloController::class, 'index']);
-$router->get('/hello/{name}', [HelloController::class, 'greet']);
+// BẢNG ROUTE — method + mẫu URL → [Controller, action].
+// Router duyệt từ trên xuống, dòng đầu tiên khớp sẽ được chạy.
