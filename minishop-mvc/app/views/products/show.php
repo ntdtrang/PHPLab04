@@ -12,5 +12,15 @@
     <h1><?= e($product->name()) ?></h1>
     <p class="price big"><?= money($product->price()) ?></p>
     <p><?= $product->inStock() ? 'Còn ' . $product->qty() . ' sản phẩm' : '<span class="out">Hết hàng</span>' ?></p>
+    <?php if (Auth::isAdmin()): ?>
+      <div class="actions admin-actions">
+        <a class="btn ghost" href="<?= e(url('/products/' . $product->id() . '/edit')) ?>">Sửa</a>
+        <form method="post" action="<?= e(url('/products/' . $product->id() . '/delete')) ?>" class="inline"
+              onsubmit="return confirm('Xoá sản phẩm này?');">
+          <?= Csrf::field() ?>
+          <button class="btn danger">Xoá</button>
+        </form>
+      </div>
+    <?php endif; ?>
   </div>
 </section>
