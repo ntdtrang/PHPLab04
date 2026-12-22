@@ -3,6 +3,9 @@
     <h1>Danh sách sản phẩm</h1>
     <p class="muted"><?= $total ?> sản phẩm<?= $q !== '' ? ' khớp với “' . e($q) . '”' : '' ?></p>
   </div>
+  <?php if (Auth::isAdmin()): ?>
+    <a class="btn" href="<?= e(url('/products/create')) ?>">+ Thêm sản phẩm</a>
+  <?php endif; ?>
 </section>
 
 <form class="panel toolbar" method="get" action="<?= e(url('/products')) ?>">
