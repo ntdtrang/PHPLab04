@@ -1,0 +1,4 @@
+# Front controller: URL nào không phải file thật (css, ảnh...) đều chuyển về index.php
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

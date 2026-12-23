@@ -1,0 +1,4 @@
+# Khi đặt cả project trong htdocs (XAMPP): mọi request được chuyển vào thư mục public/.
+# Nhờ vậy http://localhost/minishop-mvc/config/config.php KHÔNG tải được file cấu hình.
+RewriteEngine On
+RewriteRule ^(.*)$ public/$1 [L]
