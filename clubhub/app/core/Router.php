@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Router: tra bảng route, tách tham số từ URL và gọi đúng action của controller.
+ *   '/events/{id}/edit'  →  regex  '#^/events/([^/]+)/edit$#'
+ */
+final class Router
+{
+    /** @var array<string, array<string, array{0: class-string, 1: string}>> */
+    private array $routes = [];
+
+    public function get(string $pattern, array $action): void
+    {
+        $this->routes['GET'][$pattern] = $action;
+    }
+
+    public function post(string $pattern, array $action): void
+    {
+        $this->routes['POST'][$pattern] = $action;
+    }
+
+    public function dispatch(string $method, string $uri): void
+    {
+        $path    = $this->path($uri);
+        $allowed = [];                                    // method khác nhưng cùng URL → 405
+
+        foreach ($this->routes as $routeMethod => $routes) {
+            foreach ($routes as $pattern => [$class, $action]) {
+                $regex = '#^' . preg_replace('#\{\w+\}#', '([^/]+)', $pattern) . '$#';
+                if (!preg_match($regex, $path, $params)) {
+                    continue;
+                }
+                if ($routeMethod !== $method) {
+                    $allowed[] = $routeMethod;
+                    continue;
+                }
+                array_shift($params);                     // bỏ phần khớp toàn bộ, giữ các nhóm {..}
+                (new $class())->$action(...$params);      // ví dụ: (new EventController())->show('7')
+                return;
+            }
+        }
+
+        if ($allowed) {
+            header('Allow: ' . implode(', ', array_unique($allowed)));
+            abort(405, "URL này không nhận phương thức $method.");
+        }
+        abort(404, 'Không có route nào khớp với ' . $path);
+    }
+
+    /** '/clubhub/events/7/?x=1' → '/events/7' */
+    private function path(string $uri): string
+    {
+        $path = rawurldecode(parse_url($uri, PHP_URL_PATH) ?: '/');
+        if (BASE_URL !== '' && str_starts_with($path, BASE_URL)) {
+            $path = substr($path, strlen(BASE_URL));
+        }
+        $path = '/' . trim($path, '/');
+        return $path;
+    }
+}
