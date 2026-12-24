@@ -148,9 +148,12 @@ final class Event
 
     private static function capacityError(int $v, int $registered): ?string
     {
-        // TODO-02e: trả về thông báo lỗi (string) hoặc null nếu hợp lệ.
-        //   - $v ngoài khoảng 1..MAX_CAPACITY   → 'Sức chứa từ 1 đến 1.000 người.'
-        //   - $v nhỏ hơn số người đã đăng ký     → "Sức chứa không được nhỏ hơn số người đã đăng ký ($registered)."
+        if ($v < 1 || $v > self::MAX_CAPACITY) {
+            return 'Sức chứa từ 1 đến 1.000 người.';
+        }
+        if ($v < $registered) {
+            return "Sức chứa không được nhỏ hơn số người đã đăng ký ($registered).";
+        }
         return null;
     }
 
