@@ -93,8 +93,14 @@ final class EventModel extends Model
     /** Danh sách người đã đăng ký một sự kiện (cho admin). */
     public function attendees(int $eventId): array
     {
-        // TODO-03c: SELECT các lượt đăng ký của sự kiện JOIN users để lấy full_name, username, email.
-        //           Trả về mảng các dòng: r.*, u.username, u.full_name, u.email — sắp xếp theo r.id.
-        return [];
+        $stmt = $this->db->prepare(
+            'SELECT r.*, u.username, u.full_name, u.email
+             FROM registrations r
+             JOIN users u ON u.id = r.user_id
+             WHERE r.event_id = ?
+             ORDER BY r.id'
+        );
+        $stmt->execute([$eventId]);
+        return $stmt->fetchAll();
     }
 }
