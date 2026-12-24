@@ -137,10 +137,13 @@ final class EventController extends Controller
     // GET /events/{id}/attendees
     public function attendees(string $id): void
     {
-        // TODO-04d: admin; tìm sự kiện; lấy $rows = $this->events->attendees(id);
-        //   doanh thu = tổng cột price_paid (array_sum + array_column); render view 'events/attendees'
-        //   với các biến: title, event, rows, revenue.
-        abort(501, 'TODO-04d: EventController@attendees');
+        Auth::requireRole('admin');
+        $event = $this->findOr404($id);
+        $rows = $this->events->attendees($event->id());
+        $revenue = array_sum(array_column($rows, 'price_paid'));
+        $this->view('events/attendees', [
+            'title' => 'Người tham gia', 'event' => $event, 'rows' => $rows, 'revenue' => (int)$revenue,
+        ]);
     }
 
     private function form(string $title, string $action, ?Event $event, array $data, array $errors, int $status = 200): void
