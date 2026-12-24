@@ -114,7 +114,10 @@ final class EventController extends Controller
 
     private function guardNotStarted(Event $event): void
     {
-        // TODO-04e: nếu sự kiện đã diễn ra → Flash lỗi 'Sự kiện đã diễn ra, không thể sửa.' và redirect /events/{id}.
+        if ($event->hasStarted()) {
+            Flash::set('error', 'Sự kiện đã diễn ra, không thể sửa.');
+            $this->redirect('/events/' . $event->id());
+        }
     }
 
     private function findOr404(string $rawId): Event
