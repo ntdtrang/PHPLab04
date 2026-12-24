@@ -23,8 +23,13 @@ final class EventModel extends Model
             $where[] = '(e.title LIKE :q OR e.location LIKE :q2)';
             $params[':q'] = $params[':q2'] = '%' . $q . '%';
         }
-        // TODO-03a: lọc theo loại khi $category khác '' (thêm điều kiện + placeholder :cat).
-        // TODO-03b: khi $upcoming = true chỉ lấy sự kiện chưa diễn ra (e.start_at > NOW()).
+        if ($category !== '') {
+            $where[] = 'e.category = :cat';
+            $params[':cat'] = $category;
+        }
+        if ($upcoming) {
+            $where[] = 'e.start_at > NOW()';
+        }
         $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
         $order = (self::SORTS[$sort] ?? self::SORTS['soonest'])[1];
 
