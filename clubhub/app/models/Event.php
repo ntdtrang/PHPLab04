@@ -95,20 +95,17 @@ final class Event
 
     public function seatsLeft(): int
     {
-        // TODO-02b: số chỗ còn = capacity - registered, không nhỏ hơn 0 (dùng max()).
-        return $this->capacity;
+        return max(0, $this->capacity - $this->registered);
     }
 
     public function isFull(): bool
     {
-        // TODO-02c: hết chỗ khi seatsLeft() bằng 0.
-        return false;
+        return $this->seatsLeft() === 0;
     }
 
     public function hasStarted(?DateTimeImmutable $now = null): bool
     {
-        // TODO-02d: đã diễn ra khi startAt <= thời điểm $now (mặc định là hiện tại).
-        return false;
+        return $this->startAt <= ($now ?? new DateTimeImmutable());
     }
 
     // ---------- setters có kiểm tra ----------
