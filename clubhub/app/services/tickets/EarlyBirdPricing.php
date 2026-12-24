@@ -19,14 +19,15 @@ final class EarlyBirdPricing implements TicketPricing
 
     public function isAvailable(Event $event): bool
     {
-        // TODO-05a: chỉ áp dụng khi sự kiện có thu phí (price > 0) VÀ hiện tại <= (giờ bắt đầu - DAYS_BEFORE ngày).
-        //           Gợi ý: $event->startAt()->modify('-' . self::DAYS_BEFORE . ' days')
-        return false;
+        if ($event->price() <= 0) {
+            return false;
+        }
+        $deadline = $event->startAt()->modify('-' . self::DAYS_BEFORE . ' days');
+        return new DateTimeImmutable() <= $deadline;
     }
 
     public function price(Event $event): int
     {
-        // TODO-05b: giảm DISCOUNT_PERCENT %. Dùng intdiv để ra số nguyên (100000 → 80000).
-        return $event->price();
+        return intdiv($event->price() * (100 - self::DISCOUNT_PERCENT), 100);
     }
 }
