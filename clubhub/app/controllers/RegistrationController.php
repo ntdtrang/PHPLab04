@@ -51,11 +51,22 @@ final class RegistrationController extends Controller
     // POST /registrations/{id}/cancel
     public function cancel(string $id): void
     {
-        // TODO-07: huỷ đăng ký (quy tắc G03):
-        //   đăng nhập + CSRF; tìm lượt đăng ký bằng $this->registrations->find(id) — không có → 404;
-        //   không phải của người đang đăng nhập → 403 'Bạn không thể huỷ đăng ký của người khác.';
-        //   sự kiện đã diễn ra (start_at <= bây giờ) → Flash lỗi 'Sự kiện đã diễn ra, không thể huỷ.' rồi về /my-events;
-        //   ngược lại delete, Flash 'Đã huỷ đăng ký "<tên sự kiện>".', redirect /my-events.
-        abort(501, 'TODO-07: RegistrationController@cancel');
+        $me = Auth::requireLogin();
+        Csrf::verify();
+        $regId = $this->toId($id);
+        $reg = $regId ? $this->registrations->find($regId) : null;
+        if ($reg === null) {
+            abort(404, 'Đăng ký không tồn tại.');
+        }
+        if ((int)$reg['user_id'] !== $me->id) {
+            abort(403, 'Bạn không thể huỷ đăng ký của người khác.');
+        }
+        if (new DateTimeImmutable($reg['start_at']) <= new DateTimeImmutable()) {
+            Flash::set('error', 'Sự kiện đã diễn ra, không thể huỷ.');
+            $this->redirect('/my-events');
+        }
+        $this->registrations->delete($regId);
+        Flash::set('success', 'Đã huỷ đăng ký "' . $reg['title'] . '".');
+        $this->redirect('/my-events');
     }
 }
