@@ -68,8 +68,8 @@ final class Event
             'description' => self::lengthError($description, 10, 2000, 'Mô tả'),
             'category'    => isset(self::CATEGORIES[$category]) ? null : 'Hãy chọn loại sự kiện.',
             'location'    => self::lengthError($location, 3, 150, 'Địa điểm'),
-            // TODO-02a: ngoài định dạng, start_at còn phải ở TƯƠNG LAI (so với new DateTimeImmutable()).
-            //           Sai thì báo: 'Thời gian bắt đầu phải ở tương lai.'
+            'start_at'    => !$dateOk ? 'Ngày giờ không hợp lệ.'
+                           : ($startAt <= new DateTimeImmutable() ? 'Thời gian bắt đầu phải ở tương lai.' : null),
             'start_at'    => !$dateOk ? 'Ngày giờ không hợp lệ.' : null,
             'capacity'    => $capacity === false ? 'Sức chứa phải là số nguyên.' : self::capacityError($capacity, $registered),
             'price'       => $price === false ? 'Giá vé phải là số nguyên.' : self::priceError($price),
