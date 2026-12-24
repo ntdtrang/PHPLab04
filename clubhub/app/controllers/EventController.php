@@ -75,9 +75,15 @@ final class EventController extends Controller
     // GET /events/{id}/edit
     public function edit(string $id): void
     {
-        // TODO-04a: chỉ admin; tìm sự kiện (404 nếu không có); chặn sửa sự kiện đã diễn ra (guardNotStarted);
-        //           đổ dữ liệu hiện tại vào form (start_at định dạng 'Y-m-d\TH:i'). Xem create() để làm theo.
-        abort(501, 'TODO-04a: EventController@edit');
+        Auth::requireRole('admin');
+        $event = $this->findOr404($id);
+        $this->guardNotStarted($event);
+        $this->form('Sửa sự kiện', '/events/' . $event->id(), $event, [
+            'title' => $event->title(), 'description' => $event->description(),
+            'category' => $event->category(), 'location' => $event->location(),
+            'start_at' => $event->startAt()->format('Y-m-d\TH:i'),
+            'capacity' => (string)$event->capacity(), 'price' => (string)$event->price(),
+        ], []);
     }
 
     // POST /events/{id}
