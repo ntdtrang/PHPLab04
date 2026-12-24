@@ -89,19 +89,49 @@ final class EventController extends Controller
     // POST /events/{id}
     public function update(string $id): void
     {
-        // TODO-04b: admin + CSRF; tìm sự kiện; guardNotStarted;
-        //   Event::fromInput($_POST, id cũ, ảnh cũ, số người đã đăng ký) — truyền registered để kiểm tra sức chứa (E05);
-        //   upload ảnh mới (nếu có) → lỗi thì 422; lưu; xoá ảnh cũ SAU khi lưu; flash + redirect 303 /events/{id}.
-        abort(501, 'TODO-04b: EventController@update');
+        Auth::requireRole('admin');
+        Csrf::verify();
+        $old = $this->findOr404($id);
+        $this->guardNotStarted($old);
+
+        [$event, $errors] = Event::fromInput($_POST, $old->id(), $old->image(), $old->registered());
+        $newImage = null;
+        if (!$errors) {
+            try {
+                $newImage = $this->uploader->save($_FILES['image'] ?? null);
+                if ($newImage !== null) {
+                    $event->setImage($newImage);
+                }
+            } catch (RuntimeException $ex) {
+                $errors['image'] = $ex->getMessage();
+            }
+        }
+        if ($errors) {
+            $this->form('Sửa sự kiện', '/events/' . $old->id(), $old, $_POST, $errors, 422);
+            return;
+        }
+        $this->events->update($event);
+        if ($newImage !== null) {
+            $this->uploader->delete($old->image());   // xoá ảnh cũ SAU khi đã lưu thành công
+        }
+        Flash::set('success', 'Đã cập nhật sự kiện.');
+        $this->redirect('/events/' . $old->id());
     }
 
     // POST /events/{id}/delete
     public function destroy(string $id): void
     {
-        // TODO-04c: admin + CSRF; tìm sự kiện;
-        //   nếu registered() > 0 → Flash lỗi 'Không thể xoá: sự kiện đã có N người đăng ký.' và redirect về /events/{id};
-        //   ngược lại xoá (Model::delete), xoá file ảnh, flash, redirect /events.
-        abort(501, 'TODO-04c: EventController@destroy');
+        Auth::requireRole('admin');
+        Csrf::verify();
+        $event = $this->findOr404($id);
+        if ($event->registered() > 0) {
+            Flash::set('error', 'Không thể xoá: sự kiện đã có ' . $event->registered() . ' người đăng ký.');
+            $this->redirect('/events/' . $event->id());
+        }
+        $this->events->delete($event->id());
+        $this->uploader->delete($event->image());
+        Flash::set('success', 'Đã xoá sự kiện.');
+        $this->redirect('/events');
     }
 
     // GET /events/{id}/attendees
