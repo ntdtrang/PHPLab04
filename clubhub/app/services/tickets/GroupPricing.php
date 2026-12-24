@@ -18,13 +18,11 @@ final class GroupPricing implements TicketPricing
 
     public function isAvailable(Event $event): bool
     {
-        // TODO-05c: áp dụng khi sự kiện có thu phí VÀ capacity >= MIN_CAPACITY.
-        return false;
+        return $event->price() > 0 && $event->capacity() >= self::MIN_CAPACITY;
     }
 
     public function price(Event $event): int
     {
-        // TODO-05d: giảm 10% (intdiv).
-        return $event->price();
+        return intdiv($event->price() * 90, 100);
     }
 }
